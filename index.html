@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MusicGen-Song</title>
+<meta name="description" content="Audio samples of MusicGen-Song: generating songs from MIDI, style, voice and lyrics.">
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1d1f27; --muted: #5f6270; --line: #e4e5ea; --card: #f7f7fa;
+    --accent: #c47200; --red: #cc3b3b; --cyan: #00939a; --purple: #7b3fc4; --green: #1f9d55;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111318; --fg: #e8e9ee; --muted: #9a9daa; --line: #2a2d36; --card: #181b22; }
+    figure img { background: #fff; border-radius: 6px; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 16px/1.55 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; padding: 48px 16px 80px; }
+  header h1 { font-size: 2.3rem; margin: 0 0 6px; letter-spacing: -0.02em; }
+  header .sub { font-size: 1.15rem; color: var(--muted); margin: 0 0 14px; }
+  header .author { margin: 0; }
+  header .author a { color: inherit; }
+  h2 { font-size: 1.45rem; margin: 64px 0 6px; padding-top: 12px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.05rem; margin: 28px 0 10px; }
+  .lead { color: var(--muted); margin: 0 0 18px; max-width: 760px; }
+  .conds { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; }
+  .tag { font-size: .78rem; font-weight: 650; padding: 2px 10px; border-radius: 999px; border: 1.5px solid; }
+  .t-midi { color: var(--green); } .t-style { color: var(--accent); }
+  .t-voice { color: var(--purple); } .t-lyrics { color: var(--cyan); } .t-off { color: var(--muted); opacity: .55; text-decoration: line-through; }
+  figure { margin: 22px 0; }
+  figure img { width: 100%; height: auto; display: block; }
+  figcaption { color: var(--muted); font-size: .88rem; margin-top: 8px; }
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .card .label { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 6px; }
+  .card.out .label { color: var(--accent); }
+  audio { width: 100%; height: 36px; }
+  .lyrics { white-space: pre-line; font-size: .9rem; color: var(--muted); font-style: italic; margin: 0 0 12px; }
+  .example { margin-bottom: 30px; }
+  .example > .name { font-weight: 700; margin: 0 0 8px; }
+  .example > .name span { font-weight: 400; color: var(--muted); }
+  .note { font-size: .85rem; color: var(--muted); margin-top: 6px; }
+  footer { margin-top: 72px; color: var(--muted); font-size: .85rem; border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>MusicGen-Song</h1>
+  <p class="sub">Generating songs from MIDI, style, voice and lyrics</p>
+  <p class="author">Simon Rouard &middot; PhD thesis, Chapter 8 &middot; Kyutai / IRCAM</p>
+</header>
+
+<figure>
+  <img src="figures/model.png" alt="MusicGen-Song: four optional conditions (notes, style, timbre, lyrics) feed a temporal and depth Transformer that predicts semantic vocal tokens and 32 acoustic tokens, decoded by the mix codec.">
+  <figcaption>A language model conditioned on any subset of four conditions: notes (MIDI), a style excerpt, a voice excerpt and lyrics.</figcaption>
+</figure>
+
+<figure>
+  <img src="figures/pipeline.png" alt="Annotation pipeline: MuScriptor transcribes the mix into notes; HT Demucs separates the vocals (timbre excerpt, lyrics aligned with WhisperX) and the accompaniment (style excerpt).">
+  <figcaption>All conditions are extracted automatically from recordings, with HT&nbsp;Demucs, MuScriptor and WhisperX.</figcaption>
+</figure>
+
+<!-- ───────────────────────── 1 ───────────────────────── -->
+<h2>Lyrics and style</h2>
+<div class="conds"><span class="tag t-lyrics">Lyrics</span><span class="tag t-style">Style</span><span class="tag t-off">Notes</span><span class="tag t-off">Voice</span></div>
+<p class="lead">The model writes a melody for the words, chooses a singer and arranges an accompaniment in the style of the reference.</p>
+
+<div class="example">
+  <p class="name">Blues</p>
+  <p class="lyrics">… his quest for solitude
+A wise man came and told him to follow the stars
+He ran to the forest with whirlwinds by his side
+He's lost in this world of lies
+Take him back where rivers flow upwards
+He is the one who lives
+Under a moonless sky looking for time</p>
+  <div class="grid">
+    <div class="card"><div class="label">Style reference</div><audio controls preload="none" src="audio/blues_style.mp3"></audio></div>
+    <div class="card out"><div class="label">Generated</div><audio controls preload="none" src="audio/blues_gen.mp3"></audio></div>
+  </div>
+</div>
+
+<div class="example">
+  <p class="name">Folk</p>
+  <p class="lyrics">… lines and one decisive stare
+The time it takes to get from here to there
+My ribs that show through t-shirts and these shoes I got for free
+I'm unconsoled, I'm lonely
+I am so much better than I used to be</p>
+  <div class="grid">
+    <div class="card"><div class="label">Style reference</div><audio controls preload="none" src="audio/folk_style.mp3"></audio></div>
+    <div class="card out"><div class="label">Generated</div><audio controls preload="none" src="audio/folk_gen.mp3"></audio></div>
+  </div>
+</div>
+
+<!-- ───────────────────────── 2 ───────────────────────── -->
+<h2>From notes to music</h2>
+<div class="conds"><span class="tag t-midi">Notes</span><span class="tag t-off">Style</span><span class="tag t-off">Voice</span><span class="tag t-off">Lyrics</span></div>
+<p class="lead">From a MIDI file alone, the model follows the harmony and the melody and chooses its own instrumentation, drums and production. Each generation is a different arrangement.</p>
+<div class="grid">
+  <div class="card"><div class="label">MIDI (synth render)</div><audio controls preload="none" src="audio/m2m_midi.mp3"></audio></div>
+  <div class="card out"><div class="label">Generated 1</div><audio controls preload="none" src="audio/m2m_gen1.mp3"></audio></div>
+  <div class="card out"><div class="label">Generated 2</div><audio controls preload="none" src="audio/m2m_gen2.mp3"></audio></div>
+</div>
+
+<!-- ───────────────────────── 3 ───────────────────────── -->
+<h2>Notes and lyrics</h2>
+<div class="conds"><span class="tag t-midi">Notes</span><span class="tag t-lyrics">Lyrics</span><span class="tag t-off">Style</span><span class="tag t-off">Voice</span></div>
+<p class="lead">The words are placed on the vocal melody of the MIDI file; the model chooses the voice and arranges the other parts.</p>
+<p class="lyrics">IRCAM is a French institute dedicated to the research of music and sound,
+especially in the fields of avant garde and electro-acoustical art music
+It is situated next to, and is organisationally linked with, the Centre Pompidou in Paris
+The original building has been designed by Renzo Piano and Richard Rogers</p>
+<div class="grid">
+  <div class="card"><div class="label">MIDI (synth render)</div><audio controls preload="none" src="audio/ml_midi.mp3"></audio></div>
+  <div class="card out"><div class="label">Generated</div><audio controls preload="none" src="audio/ml_gen.mp3"></audio></div>
+</div>
+
+<!-- ───────────────────────── 4 ───────────────────────── -->
+<h2>Remixes</h2>
+<div class="conds"><span class="tag t-midi">Notes (song A)</span><span class="tag t-lyrics">Lyrics (song A)</span><span class="tag t-style">Style (song B)</span><span class="tag t-voice">Voice (song B, optional)</span></div>
+<p class="lead">Keep what is sung and played in song A, borrow the sound of song B. The semantic vocal tokens of song A are teacher-forced, so the sung line follows the original performance.</p>
+
+<figure>
+  <img src="figures/remix.png" alt="Remix: song A provides semantic vocal tokens, lyrics and notes; song B provides a style excerpt from its accompaniment and optionally a timbre excerpt from its vocals.">
+</figure>
+
+<div class="example">
+  <p class="name">Les feuilles mortes</p>
+  <div class="grid">
+    <div class="card"><div class="label">Song A (original)</div><audio controls preload="none" src="audio/fm_orig.mp3"></audio></div>
+    <div class="card"><div class="label">Song B style</div><audio controls preload="none" src="audio/fm_style.mp3"></audio></div>
+    <div class="card"><div class="label">Song B voice</div><audio controls preload="none" src="audio/fm_voice.mp3"></audio></div>
+    <div class="card out"><div class="label">Remix</div><audio controls preload="none" src="audio/fm_remix.mp3"></audio></div>
+  </div>
+</div>
+
+<div class="example">
+  <p class="name">La montagne <span>&rarr; rap style, no voice excerpt</span></p>
+  <div class="grid">
+    <div class="card"><div class="label">Song A (original)</div><audio controls preload="none" src="audio/lm_orig.mp3"></audio></div>
+    <div class="card"><div class="label">Song B style</div><audio controls preload="none" src="audio/lm_style.mp3"></audio></div>
+    <div class="card out"><div class="label">Remix</div><audio controls preload="none" src="audio/lm_remix.mp3"></audio></div>
+  </div>
+</div>
+
+<div class="example">
+  <p class="name">California Dreaming <span>&rarr; Grimes</span></p>
+  <div class="grid">
+    <div class="card"><div class="label">Song A (original)</div><audio controls preload="none" src="audio/cd_orig.mp3"></audio></div>
+    <div class="card"><div class="label">Song B style</div><audio controls preload="none" src="audio/cd_style.mp3"></audio></div>
+    <div class="card"><div class="label">Song B voice</div><audio controls preload="none" src="audio/cd_voice.mp3"></audio></div>
+    <div class="card out"><div class="label">Remix</div><audio controls preload="none" src="audio/cd_remix.mp3"></audio></div>
+  </div>
+</div>
+
+<h3>Get Lucky (Daft Punk), three style references</h3>
+<div class="grid" style="margin-bottom:14px">
+  <div class="card"><div class="label">Song A (original)</div><audio controls preload="none" src="audio/gl_orig.mp3"></audio></div>
+</div>
+<div class="example">
+  <p class="name">Piano</p>
+  <div class="grid">
+    <div class="card"><div class="label">Style reference</div><audio controls preload="none" src="audio/gl_piano_style.mp3"></audio></div>
+    <div class="card out"><div class="label">Remix</div><audio controls preload="none" src="audio/gl_piano.mp3"></audio></div>
+  </div>
+</div>
+<div class="example">
+  <p class="name">Ghir Enta</p>
+  <div class="grid">
+    <div class="card"><div class="label">Style reference</div><audio controls preload="none" src="audio/gl_ghir_style.mp3"></audio></div>
+    <div class="card out"><div class="label">Remix</div><audio controls preload="none" src="audio/gl_ghir.mp3"></audio></div>
+  </div>
+</div>
+<div class="example">
+  <p class="name">Ray Charles</p>
+  <div class="grid">
+    <div class="card"><div class="label">Style reference</div><audio controls preload="none" src="audio/gl_ray_style.mp3"></audio></div>
+    <div class="card out"><div class="label">Remix 1</div><audio controls preload="none" src="audio/gl_ray1.mp3"></audio></div>
+    <div class="card out"><div class="label">Remix 2</div><audio controls preload="none" src="audio/gl_ray2.mp3"></audio></div>
+  </div>
+</div>
+
+<!-- ───────────────────────── 5 ───────────────────────── -->
+<h2>Why blur the notes</h2>
+<p class="lead">With the full transcription (instruments, drums, fine timing), the model behaves like a MIDI synthesiser and every generation sounds the same. Removing drums and instrument information and coarsening the time grid of the accompaniment lets the model choose its own arrangement.</p>
+<figure>
+  <img src="figures/blur.png" alt="Full transcription, then drums and instruments removed, then the accompaniment placed on a 200 ms grid while the vocals keep 40 ms precision.">
+</figure>
+<div class="grid" style="margin-bottom:14px">
+  <div class="card"><div class="label">MIDI reference (Get Lucky)</div><audio controls preload="none" src="audio/blur_midi.mp3"></audio></div>
+</div>
+<h3>Full MIDI: almost identical generations</h3>
+<div class="grid">
+  <div class="card out"><div class="label">Generated 1</div><audio controls preload="none" src="audio/tight1.mp3"></audio></div>
+  <div class="card out"><div class="label">Generated 2</div><audio controls preload="none" src="audio/tight2.mp3"></audio></div>
+  <div class="card out"><div class="label">Generated 3</div><audio controls preload="none" src="audio/tight3.mp3"></audio></div>
+</div>
+<h3>Blurred MIDI: different arrangements</h3>
+<div class="grid">
+  <div class="card out"><div class="label">Generated 1</div><audio controls preload="none" src="audio/flex1.mp3"></audio></div>
+  <div class="card out"><div class="label">Generated 2</div><audio controls preload="none" src="audio/flex2.mp3"></audio></div>
+  <div class="card out"><div class="label">Generated 3</div><audio controls preload="none" src="audio/flex3.mp3"></audio></div>
+</div>
+
+<!-- ───────────────────────── model details ───────────────────────── -->
+<h2>Under the hood</h2>
+<figure>
+  <img src="figures/codecs.png" alt="Two codecs: a vocals codec whose first codebook gives the semantic vocal tokens, and a mix codec with 32 acoustic codebooks; together 33 streams.">
+  <figcaption>33 token streams: semantic vocal tokens from a codec trained on separated vocals, and 32 acoustic codebooks of the mix.</figcaption>
+</figure>
+<figure>
+  <img src="figures/midi_conditioner.png" alt="MIDI conditioner: notes converted into 32 token rows at 5 Hz, embedded and summed into one prefix position per 200 ms.">
+  <figcaption>The notes become 32 token rows at 5&nbsp;Hz: 8 rows for the vocal melody at 40&nbsp;ms precision, 24 for the accompaniment.</figcaption>
+</figure>
+
+<footer>
+  MusicGen-Song is not released: it was trained on recordings that we do not own. The excerpts of existing songs on this page are short and used for research illustration only.
+</footer>
+
+</main>
+</body>
+</html>
